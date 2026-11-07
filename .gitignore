@@ -1,8 +1,7 @@
-.venv/
-
-/logs/
-/ctre_sim/
-/networktables.json
-/simgui.json
-/simgui-ds.json
-/simgui-window.json
+/src/.venv/
+/src/ctre_sim/
+/src/logs/
+/src/networktables.json
+/src/simgui.json
+/src/simgui-ds.json
+/src/simgui-window.json

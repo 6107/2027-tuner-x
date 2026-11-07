@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+# ------------------------------------------------------------------------ #
+#      o-o      o                o                                         #
+#     /         |                |                                         #
+#    O     o  o O-o  o-o o-o     |  oo o--o o-o o-o                        #
+#     \    |  | |  | |-' |   \   o | | |  |  /   /                         #
+#      o-o o--O o-o  o-o o    o-o  o-o-o--O o-o o-o                        #
+#             |                           |                                #
+#          o--o                        o--o                                #
+#                        o--o      o         o                             #
+#                        |   |     |         |  o                          #
+#                        O-Oo  o-o O-o  o-o -o-    o-o o-o                 #
+#                        |  \  | | |  | | |  |  | |     \                  #
+#                        o   o o-o o-o  o-o  o  |  o-o o-o                 #
+#                                                                          #
+#    Jemison High School - Huntsville Alabama                              #
+# ------------------------------------------------------------------------ #
+
+import logging
+
+from lib_6107.robot import Robot
+
+from constants import MyRobotConstants
+from robotcontainer import MyRobotContainer
+
+# Setup Logging
+logger = logging.getLogger(__name__)
+
+"""
+The VM is configured to automatically run this class, and to call the functions corresponding to
+each mode, as described in the TimedRobot documentation. If you change the name of this class or
+the package after creating this project, you must also update the build.gradle file in the
+project.
+"""
+class MyRobot(Robot):
+    """
+    Our default robot class
+
+    Command v2 robots are encouraged to inherit from TimedCommandRobot, which
+    has an implementation of robotPeriodic which runs the scheduler for you
+    """
+    def __init__(self) -> None:
+        # Initialize our base class. Eventually creates a 'LoggedRobot' with CommandScheduler
+        # support
+        super().__init__("2027",
+                         robot_constants=MyRobotConstants())
+        # TODO: Clean all this out
+        # self._replay = HootReplay("./logs/example.hoot")
+        print("TODO: Clean all of this out")
+        # self._autonomous_command: commands2.Command | None = None
+        # # Instantiate our RobotContainer.  This will perform all our button bindings, and put our
+        # # autonomous chooser on the dashboard.
+        # self._container = RobotContainer()
+        #
+        # # log and replay timestamp and Driver Station data
+        # self._time_and_ds_replay = (
+        #     HootAutoReplay()
+        #     .with_timestamp_replay()
+        #     .with_driver_station_replay()
+        #     .with_joystick_replay()
+        # )
+        # self.add_periodic(self._time_and_ds_replay.update, self.DEFAULT_PERIOD, -0.001)
+
+    def robot_init(self) -> None:
+        """
+        This function is run when the robot is first started up and should be used for any
+        initialization code. For 2026, the base class method handles pretty much
+        everything we need. The main exception is what our Robot Container is that sets
+        up and centralizes all of our subsystems and mechanism
+        """
+        super().robot_init(MyRobotContainer.create)
+
+    def end_competition(self) -> None:
+        """
+        This function is called at the end of competition to clean up and exit. The
+        base class once again handles all we need this year.
+        """
+        # NOTE: If anything year specific needs to be done, do it here before calling
+        #       the base class
+        pass
+
+        # That's All Folks...
+        super().end_competition()
+
+    def robot_periodic(self) -> None:
+        pass
+
+    def simulation_periodic(self) -> None:
+        pass
+
+    def disabled_init(self) -> None:
+        pass
+
+    def disabled_periodic(self) -> None:
+        pass
+
+    def disabled_exit(self) -> None:
+        pass
+
+    def autonomous_init(self) -> None:
+        pass
+        # # This autonomous runs the autonomous command selected by your RobotContainer class.
+        # self._autonomous_command = self._container.get_autonomous_command()
+        #
+        # if self._autonomous_command:
+        #     commands2.CommandScheduler.get_instance().schedule(self._autonomous_command)
+
+    def teleop_init(self) -> None:
+        pass
+        # # This makes sure that the autonomous stops running when
+        # # teleop starts running. If you want the autonomous to
+        # # continue until interrupted by another command, remove
+        # # this line or comment it out.
+        # if self._autonomous_command:
+        #     commands2.CommandScheduler.get_instance().cancel(self._autonomous_command)
