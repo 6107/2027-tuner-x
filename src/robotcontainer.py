@@ -18,7 +18,7 @@ from wpimath.units import rotations_to_radians
 
 from lib_6107.robotcontainer import RobotContainer
 
-from robot_2027.field.field_2026 import RebuiltField as Field
+from robot_2027.field.field_2026 import RebuiltField
 from robot_2027.generated.tuner_constants import TunerConstants
 from swerve_telemetry import SwerveTelemetry
 
@@ -40,8 +40,6 @@ class MyRobotContainer(RobotContainer):
         #  the subsystem_init() function.  First declare everything that we will create
         #  later in the subsystem_init() function
         #
-        self._field: Field = None
-
         self.robot_drive = None
 
         # Now let the base class handle most of the rest of the work
@@ -50,6 +48,7 @@ class MyRobotContainer(RobotContainer):
         ##########################################
         #   ALERTS, overwrite it with ours (which are derived from the base alerts
         #
+        print("TODO: Add in alert support")  # TODO: Should this be part of logging init?
         # self._alerts: MyRobotAlerts = MyRobotAlerts(self) TODO: Add in later
 
         ########################################################
@@ -61,7 +60,8 @@ class MyRobotContainer(RobotContainer):
             elif controller is not None:
                 logger.error(f"Unsupported controller type {type(controller)}")
 
-        # Configure the additional autos that do not come from pathplanner
+        # Configure the additional autos that do not come from
+        print("TODO: Add a couple of autos once path planner libraries available")
         # self.configure_additional_autos()   # TODO: Add in later
 
         # Speed limiter useful during initial development
@@ -69,8 +69,8 @@ class MyRobotContainer(RobotContainer):
         self.configure_speed_limiter()
 
         ########################################################
-        # Initialize the Smart dashboard for each subsystem
-        # Dashboard setup
+        # Initialize the Elastic for each subsystem
+        # Elastic setup
         # for subsystem in self.subsystems:
         #     if hasattr(subsystem, "dashboard_initialize") and callable(getattr(subsystem,
         #                                                                        "dashboard_initialize")):
@@ -121,15 +121,10 @@ class MyRobotContainer(RobotContainer):
         """
         return MyRobotContainer(robot)
 
-    @property
-    def field(self) -> Field:
-        return self._field
-
     def subsystem_init(self) -> tuple[Subsystem, ...]:
         """
         Create all subsystems for this years robot
         """
-        self._field: Field = Field()
         subsystems: list[Subsystem] = []
 
         ##########################################
@@ -159,7 +154,7 @@ class MyRobotContainer(RobotContainer):
     #     for camera_info in (FRONT_CAMERA_INFO, REAR_CAMERA_INFO, RIGHT_CAMERA_INFO, LEFT_CAMERA_INFO):
     #
     #         camera_subsystem = VisionSubsystem.create(camera_info, self.robot_drive,
-    #                                                   self._field)
+    #                                                   self.game_field)
     #         if camera_subsystem is not None:
     #             camera_subsystems.append(camera_subsystem)
     #             self._cameras[camera_info["Label"]] = camera_subsystem

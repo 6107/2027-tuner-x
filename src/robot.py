@@ -16,12 +16,14 @@
 #    Jemison High School - Huntsville Alabama                              #
 # ------------------------------------------------------------------------ #
 
+import gc
 import logging
 
 from lib_6107.robot import Robot
-
 from constants import MyRobotConstants
 from robotcontainer import MyRobotContainer
+
+from robot_2027.field.field_2026 import RebuiltField as MyGameField
 
 # Setup Logging
 logger = logging.getLogger(__name__)
@@ -40,16 +42,22 @@ class MyRobot(Robot):
     has an implementation of robotPeriodic which runs the scheduler for you
     """
     def __init__(self) -> None:
+        # Freeze current GC objects out of collection. This should include most module level
+        # objects created. This lowers the number of objects to iterate when looking to run
+        # a collection.
+        gc.freeze()
+
         # Initialize our base class. Eventually creates a 'LoggedRobot' with CommandScheduler
         # support
         super().__init__("2027",
+                         MyGameField(),
                          robot_constants=MyRobotConstants())
         # TODO: Clean all this out
         # self._replay = HootReplay("./logs/example.hoot")
         print("TODO: Clean all of this out")
         # self._autonomous_command: commands2.Command | None = None
         # # Instantiate our RobotContainer.  This will perform all our button bindings, and put our
-        # # autonomous chooser on the dashboard.
+        # # autonomous chooser on the Elastic.
         # self._container = RobotContainer()
         #
         # # log and replay timestamp and Driver Station data

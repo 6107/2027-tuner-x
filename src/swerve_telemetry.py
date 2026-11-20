@@ -21,7 +21,7 @@ class SwerveTelemetry:
         self._swerve_telem: TelemetryTable = telemetry.get_table("Swerve")
 
         # Robot pose on a field
-        self._field = Field2d()
+        self._field2d = Field2d()
 
         # Mechanisms to represent the swerve module states
         self._module_mechanisms: list[Mechanism2d] = [
@@ -72,8 +72,8 @@ class SwerveTelemetry:
         self._swerve_telem.log("DriveState", state)
 
         # Telemeterize the pose to a Field2d
-        self._field.set_robot_pose(state.pose)
-        self._swerve_telem.log("Pose", self._field)
+        self._field2d.set_robot_pose(state.pose)
+        self._swerve_telem.log("Pose", self._field2d)
 
         # Telemeterize each module state to a Mechanism2d
         for i, module_state in enumerate(state.module_velocities):

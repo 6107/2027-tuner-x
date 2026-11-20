@@ -14,26 +14,37 @@
 #                                                                          #
 #    Jemison High School - Huntsville Alabama                              #
 # ------------------------------------------------------------------------ #
-#
-#   2026 - Rebuilt      (All measurements are in metric units)
+"""
+2026 - Rebuilt: the season specific field. (All measurements are in metric units)
+
+YEAR SPECIFIC FILE. Everything in here describes the 2026 game and WILL CHANGE for 2027:
+
+* ``REBUILT_SOURCES``: which field variants exist and where their AprilTag data comes from
+* the field/game constants (hub, bumps, start lines, match timing)
+* ``RebuiltField``: zones, hub location and the hub 'shift' timing logic
+
+The year independent part (current layout, set/get, change callbacks, alliance, selector) lives in
+``lib_6107.field.GameField``. To create the 2027 version copy this file to ``field_2027.py``, replace the sources,
+constants and game logic, and pass the 2027 coordinate convention (see ``lib_6107/field/coordinates.py``).
+
+NOTE: We are using the 2026 coordinate system until the 2027 field data is released.
+"""
 
 import logging
-from enum import auto, IntEnum
-from typing import Optional
+from enum import IntEnum, auto
 
 from commands2.button import Trigger
-import ntcore
-# from robotpy_apriltag import AprilTagField    # TODO: Not yet supported in 2027
-from wpilib import DriverStation, Timer
+from robotpy_fields import FieldId
+from wpilib import Alliance, DriverStationBackend, Timer
 from wpimath import Pose2d, Pose3d, Rotation3d, Transform3d, Translation2d, Translation3d
 from wpimath.units import inches_to_meters, meters, seconds
 
-from lib_6107.util.field import Field, FieldInfo
+from lib_6107.field import FieldSource, FlipUtil, GameField
 
-# Setup Logging
 logger = logging.getLogger(__name__)
 
-# First some game constants
+# ---------------------------------------------------------------------------------------------------------------
+# 2026 game timing
 
 AUTONOMOUS_DURATION: seconds = 20  # Both hubs active
 
@@ -42,13 +53,17 @@ TRANSITION_DURATION: seconds = 10  # Both hubs active
 SHIFT_DURATION: seconds = 25  # Total of 4 shifts
 END_GAME_DURATION: seconds = 30  # Both hubs active
 
-SHIFT_CHANGE_DELTA_BEFORE: int = 3
-SHIFT_CHANGE_DELTA_AFTER: int = 5
+SHIFT_CHANGE_DELTA_BEFORE: int = 3  # Seconds before a shift change that we start warning
+SHIFT_CHANGE_DELTA_AFTER: int = 5  # Seconds after a shift change (window used when going to feed)
 
-# Now this year's field
+# Teleop match times (remaining) are END_GAME + SHIFT_DURATION * i for i in 0..4: 30, 55, 80, 105 and 130 seconds
+HUB_CHANGE_COUNT: int = 5
 
-FIELD_X_SIZE: meters = 16.54  # Field Length
-FIELD_Y_SIZE: meters = 8.07  # Field Width
+# ---------------------------------------------------------------------------------------------------------------
+# 2026 field
+
+FIELD_X_SIZE: meters = 16.54  # Field Length. Used only if no layout could be loaded
+FIELD_Y_SIZE: meters = 8.07  # Field Width. Used only if no layout could be loaded
 
 CENTER_LINE: meters = FIELD_X_SIZE / 2  # Divides the neutral zone
 MID_FIELD: meters = FIELD_Y_SIZE / 2  # Divides left/right (lengthwise) zone
@@ -77,8 +92,31 @@ SHOOTER_LOCATION = Transform3d(  # TODO: Need to confim
     Rotation3d(),  # In cad this is the center of the top most plate on the flywheel output (if we had CAD)
 )
 
-BLUE_HUB_LOCATION = Translation2d(BLUE_HUB_X_OFFSET, CENTER_LINE)
-RED_HUB_LOCATION = Translation2d(RED_HUB_X_OFFSET, CENTER_LINE)
+# The hubs are centered across the width of the field
+BLUE_HUB_LOCATION = Translation2d(BLUE_HUB_X_OFFSET, MID_FIELD)
+RED_HUB_LOCATION = Translation2d(RED_HUB_X_OFFSET, MID_FIELD)
+
+# ---------------------------------------------------------------------------------------------------------------
+# 2026 AprilTag/field sources. The first one is the default (and the first entry of the simulation chooser).
+#
+# Each source tries (in order) the robotpy_fields library id and then the JSON file under
+# deploy/fields/apriltags/. The JSON files are the ones we used at the 2026 regionals.
+
+REBUILT_SOURCES: tuple[FieldSource, ...] = (
+    FieldSource(
+        key="welded",
+        name="Rebuilt (Welded)",
+        field_id=FieldId.FRC_2026_REBUILT_WELDED,
+        deploy_file="2026-rebuilt-welded.json",
+    ),
+    FieldSource(
+        key="andymark",
+        name="Rebuilt (AndyMark)",
+        field_id=FieldId.FRC_2026_REBUILT_ANDY_MARK,
+        deploy_file="2026-rebuilt-andymark.json",
+    ),
+)
+
 
 class FieldLocation(IntEnum):
     ALLIANCE_LEFT = auto()
@@ -90,12 +128,12 @@ class FieldLocation(IntEnum):
 
 
 def pose3d_from2d(pose: Pose2d) -> Pose3d:
-    return Pose3d(pose.X(), pose.Y(), 0, Rotation3d(0, 0, pose.rotation().radians()))
+    return Pose3d(pose.x, pose.y, 0, Rotation3d(0, 0, pose.rotation().radians()))
 
 
-class RebuiltField(Field):
+class RebuiltField(GameField):
     """
-    This class supports BLUE/RED alliances.
+    The 2026 Rebuilt field. This class supports BLUE/RED alliances.
 
     When looking at the playing field, the origin is 0,0 (bottom left corner in landscape
     mode) with the Blue team on the left (lowest x-coordinate).  For the three teams in
@@ -104,63 +142,33 @@ class RebuiltField(Field):
     NOTE: Any positional information will change each year based on the field.
 
     All values are in meters.
+
+    :param kwargs: Passed on to ``GameField`` (``alliance_provider``, ``enable_selector``, ``deploy_dir``...)
     """
-    # TODO: AprilTagField is not yet supported in 2027, so we will need to implement our own field layout
-    # _field_info: FieldInfo = tuple([
-    #     # Default for a chooser will be the first entry below.
-    #     tuple(["Rebuilt (Welded)", AprilTagField.k2026RebuiltWelded, "2026-rebuilt-welded.json"]),
-    #     tuple(["Rebuilt (AndyMark)", AprilTagField.k2026RebuiltAndyMark, "2026-rebuilt-andymark.json"]),
-    # ])
 
-    def __init__(self):
-        super().__init__()
-        self._won_autonomous: Optional[bool] = None
-        self._hub_location: Translation2d | None = None
-        self._alliance: DriverStation.Alliance | None = self.getAlliance()
-
-        from lib_6107.util.fliputil import FlipUtil
+    def __init__(self, **kwargs):
+        super().__init__(
+            REBUILT_SOURCES,
+            default=REBUILT_SOURCES[0].key,
+            default_length=FIELD_X_SIZE,
+            default_width=FIELD_Y_SIZE,
+            **kwargs,
+        )
         self._flip_util: FlipUtil = FlipUtil(self)
 
         # TODO: Need to implement...
         self._field_estimator = None
         self._hub_estimator = None
 
-    @staticmethod
-    def getAlliance() -> str:
-        """
-        Fallback method for RobotPy 2027 Alpha 8 to read alliance color.
-        """
-        # Get the default NetworkTables instance
-        nt_instance = ntcore.NetworkTableInstance.get_default()
-        fms_table = nt_instance.get_table("FMSInfo")
-
-        # 'IsRedAlliance' is a boolean key published by the Driver Station
-        is_red = fms_table.get_boolean("IsRedAlliance", None)
-
-        if is_red is True:
-            return "Red"
-        elif is_red is False:
-            return "Blue"
-        return ""
-
     @property
-    def field_length(self) -> meters:
-        """
-        x maximum
-        """
-        return super().field_length or FIELD_X_SIZE
-
-    @property
-    def field_width(self) -> meters:
-        """
-        y maximum
-        """
-        return self._layout.getFieldWidth() or FIELD_Y_SIZE
+    def flip_util(self) -> FlipUtil:
+        """Flips poses for the red alliance"""
+        return self._flip_util
 
     @property
     def field_pose(self) -> Pose2d:
-        return self._field_estimator.estimatedPose
-
+        # TODO: The estimator is not implemented yet
+        return self._field_estimator.estimatedPose if self._field_estimator is not None else Pose2d()
 
     @property
     def hub_pose(self) -> Pose2d:
@@ -168,28 +176,25 @@ class RebuiltField(Field):
 
     @property
     def hub_location(self) -> Translation2d | None:  # TODO: Validate callers handle 'None' case
-        # if is_red_alliance:
-        #     return Translation2d(x=self.field_length - BLUE_HUB_X_OFFSET, y=MID_FIELD)
-        #
-        # return Translation2d(x=BLUE_HUB_X_OFFSET, y=MID_FIELD)
         """
-        Returns the global field-space location of the hub as a Translation2d from the origin, based on the alliance color
+        Returns the global field-space location of OUR hub as a Translation2d from the origin, based on the
+        alliance color. None if the alliance is not known yet.
         """
-        if self._hub_location is None:
-            match self._alliance or self.getAlliance():
-                case "Red":
-                    self._hub_location = RED_HUB_LOCATION
+        match self.alliance:
+            case Alliance.RED:
+                return RED_HUB_LOCATION
 
-                case "Blue":
-                    self._hub_location = BLUE_HUB_LOCATION
+            case Alliance.BLUE:
+                return BLUE_HUB_LOCATION
 
-        return self._hub_location
+        return None
 
     @property
     def distance_to_hub(self) -> meters | None:  # TODO: Validate callers handle 'None' case
         """
         Returns the distance from the robot to the hub in meters, based on the hub estimator
         """
+        # TODO: Not implemented yet
         # location = self.hub_location
         # if location is not None:
         #     location.distance((pose3d_from2d(self.hub_pose) + SHOOTER_LOCATION)
@@ -201,41 +206,35 @@ class RebuiltField(Field):
     #  Status and Triggers important to the match
 
     @property
-    def autonomous_winner(self) -> str:  # TODO: Validate callers handle 'None' case
+    def autonomous_winner(self) -> Alliance | None:
         """
         Returns the alliance that won autonomous, or None if unknown
         This is determined by the game specific message sent by the field
         https://docs.wpilib.org/en/stable/docs/yearly-overview/2026-game-data.html
         """
-        match DriverStation.getGameSpecificMessage():
+        match DriverStationBackend.get_game_data():
             case "R":
-                return "Red"
+                return Alliance.RED
 
             case "B":
-                return "Blue"
+                return Alliance.BLUE
 
-            case None | "":
-                return ""
-
-            case _:
-                # logger.error(f"Unknown alliance message: {DriverStation.getGameSpecificMessage()}")
-                return ""
+        return None
 
     @property
     def won_autonomous(self) -> bool | None:  # TODO: Validate callers handle 'None' case
         """
         Returns true if our alliance won autonomous, false otherwise. None if unknown.
+
+        This is not cached since the game data arrives after autonomous ends.
         """
-        if self._won_autonomous is None:
-            alliance = self._alliance or self.getAlliance()
-            winner = self.autonomous_winner
+        alliance = self.alliance
+        winner = self.autonomous_winner
 
-            if alliance is None or winner is None:
-                return None
+        if alliance is None or winner is None:
+            return None
 
-            self._won_autonomous = winner == alliance
-
-        return self._won_autonomous
+        return winner == alliance
 
     @property
     def hub_about_to_change(self) -> bool:
@@ -247,9 +246,12 @@ class RebuiltField(Field):
         if time <= 0:
             return False  # safety net for negative time, assume it's not about to change (testing)
 
-        return any(END_GAME_DURATION + SHIFT_DURATION * i + SHIFT_CHANGE_DELTA_BEFORE >=
-                   time >=
-                   END_GAME_DURATION + SHIFT_DURATION * i for i in range(SHIFT_CHANGE_DELTA_AFTER))
+        return any(
+            END_GAME_DURATION + SHIFT_DURATION * i + SHIFT_CHANGE_DELTA_BEFORE
+            >= time
+            >= END_GAME_DURATION + SHIFT_DURATION * i
+            for i in range(HUB_CHANGE_COUNT)
+        )
 
     # TODO: Maybe have the controllers 'rumble' when we transition
     #       phases of the game.  Maybe small rumble 5 seconds to go
@@ -264,13 +266,13 @@ class RebuiltField(Field):
             return False  # safety net for negative time, assume it's not about to change (testing)
 
         return (
-                any(
-                    END_GAME_DURATION + SHIFT_DURATION * i - SHIFT_CHANGE_DELTA_BEFORE
-                    >= time
-                    >= END_GAME_DURATION + SHIFT_DURATION * i - SHIFT_CHANGE_DELTA_AFTER
-                    for i in range(0, SHIFT_CHANGE_DELTA_AFTER)
-                )
-                and not self.hub_active
+            any(
+                END_GAME_DURATION + SHIFT_DURATION * i - SHIFT_CHANGE_DELTA_BEFORE
+                >= time
+                >= END_GAME_DURATION + SHIFT_DURATION * i - SHIFT_CHANGE_DELTA_AFTER
+                for i in range(HUB_CHANGE_COUNT)
+            )
+            and not self.hub_active
         )
 
     @property
@@ -289,7 +291,7 @@ class RebuiltField(Field):
 
         111-140 seconds: Endgame, both hubs active
         """
-        if DriverStation.isAutonomous():
+        if DriverStationBackend.is_autonomous():
             return True
 
         # We are in the Teleop period
@@ -304,7 +306,8 @@ class RebuiltField(Field):
 
         # Do not know. Should not really get here in a real game as the Transision Shift
         # period is 10 seconds and the FMS should have figured things out by now.
-        if self._won_autonomous is None:
+        won_autonomous = self.won_autonomous
+        if won_autonomous is None:
             return False
 
         # Trim off the end-game-time so comparisons are easy to do
@@ -312,22 +315,22 @@ class RebuiltField(Field):
 
         # Shift 4: Hub that won autonomous has an active hub
         if time <= SHIFT_DURATION:
-            return self._won_autonomous
+            return won_autonomous
 
         time -= SHIFT_DURATION
 
         # Shift 3: Hub that DID NOT win autonomous has an active hub
         if time <= SHIFT_DURATION:
-            return not self._won_autonomous
+            return not won_autonomous
 
         time -= SHIFT_DURATION
 
         # Shift 2: Hub that won autonomous has an active hub
         if time <= SHIFT_DURATION:
-            return self._won_autonomous
+            return won_autonomous
 
         # Must be shift 1: Hub that DID NOT win autonomous has an active hub
-        return not self._won_autonomous
+        return not won_autonomous
 
     @property
     def hub_about_to_change_trigger(self) -> Trigger:
@@ -348,31 +351,23 @@ class RebuiltField(Field):
         This is used for command based programming to enable/disable commands based on hub activity
         See https://docs.wpilib.org/en/stable/docs/software/commandbased/binding-commands-to-triggers.html
         """
-        return Trigger(self.hub_active is True)
+        return Trigger(lambda: self.hub_active)
 
     #############################################################
     #  What area (sub-area) of the field are we in
     def location(self, pose: Pose2d) -> FieldLocation | None:
+        left = self.in_left_zone_area(pose.y)
+        if left is None:
+            return None  # Alliance not known
 
-        if self.in_left_zone_area(pose.y):
-            if self.in_my_alliance_zone(pose.x):
-                return FieldLocation.ALLIANCE_LEFT
+        if self.in_my_alliance_zone(pose.x):
+            return FieldLocation.ALLIANCE_LEFT if left else FieldLocation.ALLIANCE_RIGHT
 
-            if self.in_neutral_zone(pose.x):
-                return FieldLocation.NEUTRAL_LEFT
+        if self.in_neutral_zone(pose.x):
+            return FieldLocation.NEUTRAL_LEFT if left else FieldLocation.NEUTRAL_RIGHT
 
-            if self.in_my_opponents_zone(pose.x):
-                return FieldLocation.OPPONENT_LEFT
-
-        if self.in_left_zone_area(pose.y) is False:
-            if self.in_my_alliance_zone(pose.x):
-                return FieldLocation.ALLIANCE_RIGHT
-
-            if self.in_neutral_zone(pose.x):
-                return FieldLocation.NEUTRAL_RIGHT
-
-            if self.in_my_opponents_zone(pose.x):
-                return FieldLocation.OPPONENT_RIGHT
+        if self.in_my_opponents_zone(pose.x):
+            return FieldLocation.OPPONENT_LEFT if left else FieldLocation.OPPONENT_RIGHT
 
         return None
 
@@ -386,30 +381,32 @@ class RebuiltField(Field):
         return inches_to_meters(182.11) < x < self.field_length - inches_to_meters(182.11)
 
     def in_my_alliance_zone(self, x: meters) -> bool | None:  # TODO: Validate callers handle 'None' case
-        match self._alliance or DriverStation.getAlliance():
-            case DriverStation.Alliance.kRed:
+        match self.alliance:
+            case Alliance.RED:
                 return self.in_red_alliance_zone(x)
 
-            case DriverStation.Alliance.kBlue:
+            case Alliance.BLUE:
                 return self.in_blue_alliance_zone(x)
         return None
 
     def in_my_opponents_zone(self, x: meters) -> bool | None:  # TODO: Validate callers handle 'None' case
-        match self._alliance or DriverStation.getAlliance():
-            case DriverStation.Alliance.kRed:
+        match self.alliance:
+            case Alliance.RED:
                 return self.in_blue_alliance_zone(x)
 
-            case DriverStation.Alliance.kBlue:
+            case Alliance.BLUE:
                 return self.in_red_alliance_zone(x)
         return None
 
     def in_left_zone_area(self, y: meters) -> bool | None:  # TODO: Validate callers handle 'None' case
-        match self._alliance or DriverStation.getAlliance():
-            case DriverStation.Alliance.kBlue:
-                return MID_FIELD < y <= FIELD_Y_SIZE
+        mid_field = self.field_width / 2
 
-            case DriverStation.Alliance.kRed:
-                return 0 <= y <= MID_FIELD
+        match self.alliance:
+            case Alliance.BLUE:
+                return mid_field < y <= self.field_width
+
+            case Alliance.RED:
+                return 0 <= y <= mid_field
 
         return None
 
