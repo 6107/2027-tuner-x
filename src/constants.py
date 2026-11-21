@@ -17,6 +17,7 @@
 #
 # Constants for source in this subdirectory will go here
 
+import math
 from dataclasses import dataclass
 from enum import IntEnum, unique
 
@@ -42,7 +43,7 @@ class MyRobotConstants(RobotConstants):
 
     ###########################
     # Robot periodic rate
-    ROBOT_PERIOD: seconds = 0.040      # TODO: Update this eventually back to 20 mS
+    ROBOT_PERIOD: seconds = 0.020
 
     ###########################
     # Drivetrain  (often overridden in real-robot based on Tuner-X constants)
@@ -52,6 +53,10 @@ class MyRobotConstants(RobotConstants):
     ###########################
     # Additional 2026 game constants
     AUTONOMOUS_END_TRIGGER_TIME = 10  # Autonomous End Game Timing
+
+WHEEL_RADIUS: meters = TunerConstants._wheel_radius
+WHEEL_DIAMETER: meters = WHEEL_RADIUS * 2
+WHEEL_CIRCUMFERENCE: meters = WHEEL_DIAMETER * math.pi
 
 DriveKinematics = SwerveDrive4Kinematics(
     Translation2d(TunerConstants._front_left_x_pos, TunerConstants._front_left_y_pos),
@@ -85,18 +90,6 @@ class DeviceID(IntEnum):
     DRIVETRAIN_RIGHT_REAR_ENCODER_ID = TunerConstants._back_right_encoder_id
 
     GYRO_DEVICE_ID = TunerConstants._pigeon_id
-
-    # Intake Subsystem
-    INTAKE_INDEXER_DEVICE_ID = 30
-    INTAKE_LEFT_PIVOT_DEVICE_ID = 31
-    INTAKE_RIGHT_PIVOT_DEVICE_ID = 32
-    INTAKE_ROLLER_DEVICE_ID = 33
-
-    # Shooter
-    SHOOTER_DEVICE_ID = 34
-
-    # Climber Subsystem
-    CLIMBER_DEVICE_ID = 35
 
 #################################################################################
 # IP Address Assignments.  Not used in code, but kept here for recording purposes

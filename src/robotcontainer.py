@@ -78,41 +78,6 @@ class MyRobotContainer(RobotContainer):
 
         print("Several TODOs in robotcontainer.py are not yet implemented.  See comments in the code for details.")
 
-
-        ##################################
-        # Original Tuner-x code below
-
-        # self._max_speed = (1.0 * TunerConstants.speed_at_12_volts)  # speed_at_12_volts desired top speed
-        # self._max_angular_rate = rotations_to_radians(0.75)  # 3/4 of a rotation per second max angular velocity
-        #
-        # # Setting up bindings for necessary control of the swerve drive platform
-        # self._drive = (
-        #     swerve.requests.FieldCentric()
-        #     .with_drive_request_type(
-        #         swerve.SwerveModule.DriveRequestType.OPEN_LOOP_VOLTAGE
-        #     )  # Use open-loop control for drive motors
-        # )
-        # self._auto_drive = (
-        #     swerve.requests.ApplyFieldVelocity()
-        #     .with_forward_perspective(
-        #         swerve.requests.ForwardPerspectiveValue.OPERATOR_PERSPECTIVE
-        #     )
-        #     .with_drive_request_type(
-        #         swerve.SwerveModule.DriveRequestType.OPEN_LOOP_VOLTAGE
-        #     )
-        # )
-        # self._brake = swerve.requests.SwerveDriveBrake()
-        # self._point = swerve.requests.PointWheelsAt()
-        #
-        # self._logger = SwerveTelemetry(self._max_speed)
-        #
-        # self._joystick = CommandXboxController(0)
-        #
-        # self.drivetrain = TunerConstants.create_drivetrain()
-        #
-        # # Configure the button bindings
-        # self.configure_button_bindings()
-
     @staticmethod
     def create(robot: 'Robot') -> RobotContainer:
         """
@@ -138,7 +103,7 @@ class MyRobotContainer(RobotContainer):
         # #
         # camera_subsystems = self._init_vision_subsystems()
         # subsystems.extend(camera_subsystems)
-
+        print("TODO: Add vision")
         # ##########################################
         # # Mechanism simulation (MUST BE THE LAST SUBSYSTEM INITIALIZED)
         # if self.simulation:

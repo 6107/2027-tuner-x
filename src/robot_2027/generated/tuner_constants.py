@@ -1,9 +1,12 @@
+from types import SimpleNamespace
 from typing import TYPE_CHECKING, overload
 from phoenix6 import CANBus, configs, hardware, signals, swerve, units
+from phoenix6.signals import NeutralModeValue
 from wpimath.units import inches_to_meters
 
 if TYPE_CHECKING:
-    from robot_2027.subsystems.command_swerve_drivetrain import CommandSwerveDrivetrain
+    from lib_6107.robotcontainer import RobotContainer
+    from lib_6107.subsystems.drivetrain.ctre_drivesubsystem import CtreDriveSubsystem
 
 
 class TunerConstants:
@@ -13,6 +16,10 @@ class TunerConstants:
     """
 
     # Both sets of gains need to be tuned to your individual robot
+    #
+    # TEAM: The 2026 robot (Rocket City) ended with steer kP=40, kD=0, kS=0, kV=0 and drive kP=0.1
+    #       to reduce steer chatter. Those were tuned on that chassis, so these remain the Tuner X
+    #       defaults until the 2027 robot is tuned.
 
     # The steer motor uses any SwerveModule.SteerRequestType control request with the
     # output type specified by SwerveModuleConstants.SteerMotorClosedLoopOutput
@@ -53,7 +60,8 @@ class TunerConstants:
 
     # The remote sensor feedback type to use for the steer motors;
     # When not Pro-licensed, Fused*/Sync* automatically fall back to Remote*
-    _steer_feedback_type = swerve.SteerFeedbackType.FUSED_CANCODER
+    # TEAM: We do not have Pro licenses; REMOTE avoids the CTRE 'Pro' warning (was FUSED_CANCODER)
+    _steer_feedback_type = swerve.SteerFeedbackType.REMOTE_CANCODER
 
     # The stator current at which the wheels start to slip;
     # This needs to be tuned to your individual robot
@@ -75,6 +83,10 @@ class TunerConstants:
         .with_stator_current_limit(60.0)
         .with_stator_current_limit_enable(True)
     )
+    # TEAM: Brake when idle so the robot comes to a faster stop
+    _drive_initial_configs.motor_output.neutral_mode = NeutralModeValue.BRAKE
+    _steer_initial_configs.motor_output.neutral_mode = NeutralModeValue.BRAKE
+
     _encoder_initial_configs = configs.CANcoderConfiguration()
     # Configs for the Pigeon 2; leave this None to skip applying Pigeon 2 configs
     _pigeon_configs: configs.Pigeon2Configuration | None = None
@@ -100,6 +112,15 @@ class TunerConstants:
     _invert_right_side = True
 
     _pigeon_id = 22
+
+    # TEAM: Used when wrapping the gyro in lib_6107's Gyro (not part of Tuner X output).
+    # "pigeon2" shares the Pigeon 2 created by Tuner X; "onboard" uses the Systemcore IMU.
+    # NOTE: Tuner X's SwerveDrivetrain always creates and uses the Pigeon 2 (_pigeon_id) for its own
+    # odometry; the Phoenix 6 swerve API has no onboard IMU option.
+    _gyro_type = "onboard"
+    _gyro_reversed = True
+    _gyro_update_frequency: units.hertz = 100.0  # pigeon2 only
+    _gyro_mount_orientation = "flat"  # onboard only: "flat", "landscape" or "portrait"
 
     # These are only used for simulation
     _steer_inertia: units.kilogram_square_meter = 0.01
@@ -156,6 +177,8 @@ class TunerConstants:
     _front_left_y_pos: units.meter = inches_to_meters(11)
 
     # Front Right
+    # TEAM: The 2026 robot used offset 0.45 and a non-inverted drive for this module. Those were
+    #       specific to that hardware; re-calibrate the offset on the 2027 robot.
     _front_right_drive_motor_id = 15
     _front_right_steer_motor_id = 16
     _front_right_encoder_id = 25
@@ -235,14 +258,23 @@ class TunerConstants:
     )
 
     @classmethod
-    def create_drivetrain(cls) -> "CommandSwerveDrivetrain":
+    def create_drivetrain(cls, container: "RobotContainer", **kwargs) -> "CtreDriveSubsystem":
         """
-        Creates a CommandSwerveDrivetrain instance.
-        This should only be called once in your robot program.
+        Creates the drivetrain subsystem. This should only be called once in your robot program.
+
+        The Tuner X swerve drivetrain is created first (it owns the CTRE devices) and is then
+        wrapped by the lib_6107 CtreDriveSubsystem, which adds the gyro, slew rate limiters,
+        drive requests and pykit logging.
+
+        :param container: The robot container (provides the robot, its constants and period)
+        :param kwargs:    Optional overrides for the lib_6107 DriveConstants fields
         """
+        from lib_6107.subsystems.constants import DriveConstants
+        from lib_6107.subsystems.drivetrain.ctre_drivesubsystem import CtreDriveSubsystem
+        from lib_6107.subsystems.gyro.gyro import Gyro
         from robot_2027.subsystems.command_swerve_drivetrain import CommandSwerveDrivetrain
 
-        return CommandSwerveDrivetrain(
+        tuner_x_subsystem = CommandSwerveDrivetrain(
             cls.drivetrain_constants,
             [
                 cls.front_left,
@@ -251,6 +283,27 @@ class TunerConstants:
                 cls.back_right,
             ],
         )
+        if cls._gyro_type == "onboard":
+            gyro = Gyro.create("onboard", cls._gyro_reversed, mount_orientation=cls._gyro_mount_orientation)
+
+        else:
+            # Share the Pigeon 2 that Tuner X created instead of opening a second instance
+            gyro = Gyro.create(
+                "pigeon2",
+                cls._gyro_reversed,
+                device_id=cls._pigeon_id,
+                update_frequency=cls._gyro_update_frequency,
+                inst=tuner_x_subsystem.pigeon2,
+            )
+        gyro.initialize()
+
+        consts = DriveConstants(
+            gyro=gyro,
+            GyroReversed=cls._gyro_reversed,
+            VendorConstants=SimpleNamespace(vendor="CTRE", constants=cls),
+            **kwargs,
+        )
+        return CtreDriveSubsystem(tuner_x_subsystem, consts, container)
 
 
 class TunerSwerveDrivetrain(
