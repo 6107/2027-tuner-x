@@ -138,7 +138,7 @@ class MyRobotContainer(RobotContainer):
         y_limiter = self.robot_drive.y_drive_limiter
         turn_limiter = self.robot_drive.turn_limiter
 
-        self.robot_drive.setDefaultCommand(
+        self.robot_drive.set_default_command(
             # Drivetrain will execute this command periodically. The slew rate limiters are
             # applied to both the drive and turn aspects of the command.
             self.robot_drive.apply_request(
@@ -155,8 +155,8 @@ class MyRobotContainer(RobotContainer):
         # neutral mode is applied to the drive motors while disabled.
         idle = swerve.requests.Idle()
 
-        Trigger(DriverStation.isDisabled).whileTrue(
-            self.robot_drive.apply_request(lambda: idle).ignoringDisable(True)
+        Trigger(RobotState.is_disabled).while_true(
+            self.robot_drive.apply_request(lambda: idle).ignoring_disable(True)
         )
         # # Left Trigger - Rotate (in-place) toward best AprilTag.
         # if self.camera("front") is not None:
@@ -173,10 +173,10 @@ class MyRobotContainer(RobotContainer):
         # Right Trigger - Follow the best AprilTag around the room
 
         # Left Bumper - Reset the default drive to field-centric
-        controller.left_bumper().on_true(InstantCommand(lambda: self.robot_drive.set_field_centric_drive(True)))
+        controller.left_bumper().on_true(commands2.InstantCommand(lambda: self.robot_drive.set_field_centric_drive(True)))
 
         # Left Bumper - Reset the default drive to robot-centric
-        controller.right_bumper().on_true(InstantCommand(lambda: self.robot_drive.set_field_centric_drive(False)))
+        controller.right_bumper().on_true(commands2.InstantCommand(lambda: self.robot_drive.set_field_centric_drive(False)))
 
         # A Button - Brake
         controller.a().while_true(
@@ -186,78 +186,66 @@ class MyRobotContainer(RobotContainer):
 
         # Y Button - Reset Telemetry
         # controller.y().onTrue(TODO COMMAND(self.robot_drive, x=1.0, y=4.0, heading=0))
-        controller.y().on_true(PrintCommand("Y BUTTON PRESS = TODO"))
+        controller.y().on_true(commands2.PrintCommand("Y BUTTON PRESS = TODO"))
 
         # Start Button
         # TODO -> add support : controller.start().onTrue(cmd.runOnce(lambda: self.robot_drive.resetGyroToInitial))
 
+    def _configure_operator_button_bindings_xbox(self, controller: CommandXboxController) -> None:
+        """Configure operator controller button-to-command bindings.
 
+        Implement in subclass to bind operator inputs (buttons, triggers) to subsystem
+        commands (e.g., shooter, intake, arm, climbing).
 
-    def configure_button_bindings(self) -> None:
+        Args:
+            controller (CommandXboxController): The operator's Xbox controller.
+
+        Raises:
+            NotImplementedError: Always; must be implemented in subclass.
+        """
+        pass
+
+    def _configure_calibration_button_bindings_xbox(self, controller: CommandXboxController) -> None:
         """
         Use this method to define your button->command mappings. Buttons can be created by
         instantiating a :GenericHID or one of its subclasses (Joystick or XboxController),
         and then passing it to a JoystickButton.
         """
+        brake = swerve.requests.SwerveDriveBrake()
+        point = swerve.requests.PointWheelsAt()
 
-        # Note that X is defined as forward according to WPILib convention,
-        # and Y is defined as to the left according to WPILib convention.
-        self.drivetrain.set_default_command(
-            # Drivetrain will execute this command periodically
-            self.drivetrain.apply_request(
-                lambda: (
-                    self._drive.with_velocity_x(
-                        -self._joystick.get_left_y() * self._max_speed
-                    )  # Drive forward with negative Y (forward)
-                    .with_velocity_y(
-                        -self._joystick.get_left_x() * self._max_speed
-                    )  # Drive left with negative X (left)
-                    .with_rotational_rate(
-                        -self._joystick.get_right_x() * self._max_angular_rate
-                    )  # Drive counterclockwise with negative X (left)
+        # A - Brake button
+        controller.a().while_true(
+            self.robot_drive.apply_request(lambda: brake)
+        )
+        controller.b().while_true(
+            self.robot_drive.apply_request(
+                lambda: point.with_module_direction(
+                    Rotation2d(-controller.get_left_y(), -controller.get_left_x())
                 )
             )
         )
-
-        # Idle while the robot is disabled. This ensures the configured
-        # neutral mode is applied to the drive motors while disabled.
-        idle = swerve.requests.Idle()
-        Trigger(RobotState.is_disabled).while_true(
-            self.drivetrain.apply_request(lambda: idle).ignoring_disable(True)
-        )
-
-        self._joystick.a().while_true(self.drivetrain.apply_request(lambda: self._brake))
-        self._joystick.b().while_true(
-            self.drivetrain.apply_request(
-                lambda: self._point.with_module_direction(
-                    Rotation2d(-self._joystick.get_left_y(), -self._joystick.get_left_x())
-                )
-            )
-        )
-
         # Run SysId routines when holding back (view)/start (menu) and X/Y.
         # Note that each routine should be run exactly once in a single log.
-        (self._joystick.view() & self._joystick.y()).while_true(
-            self.drivetrain.sys_id_dynamic(SysIdRoutine.Direction.FORWARD)
+        (controller.view() & controller.y()).while_true(
+            self.robot_drive.sys_id_dynamic(SysIdRoutine.Direction.FORWARD)
         )
-        (self._joystick.view() & self._joystick.x()).while_true(
-            self.drivetrain.sys_id_dynamic(SysIdRoutine.Direction.REVERSE)
+        (controller.view() & controller.x()).while_true(
+            self.robot_drive.sys_id_dynamic(SysIdRoutine.Direction.REVERSE)
         )
-        (self._joystick.menu() & self._joystick.y()).while_true(
-            self.drivetrain.sys_id_quasistatic(SysIdRoutine.Direction.FORWARD)
+        (controller.menu() & controller.y()).while_true(
+            self.robot_drive.sys_id_quasistatic(SysIdRoutine.Direction.FORWARD)
         )
-        (self._joystick.menu() & self._joystick.x()).while_true(
-            self.drivetrain.sys_id_quasistatic(SysIdRoutine.Direction.REVERSE)
+        (controller.menu() & controller.x()).while_true(
+            self.robot_drive.sys_id_quasistatic(SysIdRoutine.Direction.REVERSE)
         )
-
         # reset the field-centric heading on left bumper press
-        self._joystick.left_bumper().on_true(
-            self.drivetrain.run_once(self.drivetrain.seed_field_centric)
+        controller.left_bumper().on_true(
+            self.robot_drive.run_once(self.robot_drive.seed_field_centric)
         )
 
-        self.drivetrain.register_telemetry(
-            lambda state: self._logger.telemeterize(state)
-        )
+        telemetry = SwerveTelemetry(self._max_speed)
+        self.robot_drive.register_telemetry(telemetry.telemeterize)
 
     def get_autonomous_command(self) -> commands2.Command:
         """
@@ -270,11 +258,11 @@ class MyRobotContainer(RobotContainer):
         return cmd.sequence(
             # Reset our field centric heading to match the robot
             # facing away from our alliance station wall (0 deg).
-            self.drivetrain.run_once(
-                lambda: self.drivetrain.seed_field_centric(Rotation2d.from_degrees(0))
+            self.robot_drive.run_once(
+                lambda: self.robot_drive.seed_field_centric(Rotation2d.from_degrees(0))
             ),
             # Then slowly drive forward (away from us) for 2 seconds.
-            self.drivetrain.apply_request(
+            self.robot_drive.apply_request(
                 lambda: (
                     self._auto_drive.with_velocity(
                         ChassisVelocities(1.0, 0.0, 0.0)
@@ -283,5 +271,5 @@ class MyRobotContainer(RobotContainer):
             )
             .with_timeout(2.0),
             # Finally idle for the rest of auton
-            self.drivetrain.apply_request(lambda: idle)
+            self.robot_drive.apply_request(lambda: idle)
         )
