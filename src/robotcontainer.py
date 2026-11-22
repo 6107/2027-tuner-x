@@ -20,7 +20,6 @@ from lib_6107.robotcontainer import RobotContainer
 
 from robot_2027.field.field_2026 import RebuiltField
 from robot_2027.generated.tuner_constants import TunerConstants
-from swerve_telemetry import SwerveTelemetry
 
 logger = logging.getLogger(__name__)
 
@@ -243,9 +242,6 @@ class MyRobotContainer(RobotContainer):
         controller.left_bumper().on_true(
             self.robot_drive.run_once(self.robot_drive.seed_field_centric)
         )
-
-        telemetry = SwerveTelemetry(self._max_speed)
-        self.robot_drive.register_telemetry(telemetry.telemeterize)
 
     def get_autonomous_command(self) -> commands2.Command:
         """
