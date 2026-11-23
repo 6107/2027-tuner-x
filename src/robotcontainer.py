@@ -4,22 +4,21 @@
 # the WPILib BSD license file in the root directory of this project.
 #
 import logging
+from typing import TYPE_CHECKING
 
 import commands2
-
-from commands2 import Subsystem
-from commands2 import cmd
+from commands2 import Subsystem, cmd
 from commands2.button import CommandXboxController, Trigger
 from commands2.sysid import SysIdRoutine
+from lib_6107.robotcontainer import RobotContainer
 from phoenix6 import swerve
 from wpilib import RobotState
 from wpimath import ChassisVelocities, Rotation2d
-from wpimath.units import rotations_to_radians
 
-from lib_6107.robotcontainer import RobotContainer
-
-from robot_2027.field.field_2026 import RebuiltField
 from robot_2027.generated.tuner_constants import TunerConstants
+
+if TYPE_CHECKING:
+    from robot import MyRobot
 
 logger = logging.getLogger(__name__)
 
@@ -32,7 +31,7 @@ class MyRobotContainer(RobotContainer):
     subsystems, commands, and button mappings) should be declared here.
     """
 
-    def __init__(self, robot: 'MyRobot') -> None:
+    def __init__(self, robot: MyRobot) -> None:
         # The robot's subsystems
         ##########################################
         #  Subsystems (fully initialized in base class when it calls into
@@ -78,7 +77,7 @@ class MyRobotContainer(RobotContainer):
         print("Several TODOs in robotcontainer.py are not yet implemented.  See comments in the code for details.")
 
     @staticmethod
-    def create(robot: 'Robot') -> RobotContainer:
+    def create(robot: MyRobot) -> RobotContainer:
         """
         This is passed into the base 'Robot' class's robotInit to be initialized
         near the end of that initialization section.

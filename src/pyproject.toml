@@ -21,11 +21,12 @@ dependencies = [
 [dependency-groups]
 dev = [
     "lib_6107",
-    "py-spy>=0.4.2",
+    "nanobind    >=2.4.0",
+    "cmake       >=3.28",
+    "ruff        >= 0.15.16",
+    "py-spy      >=0.4.2",
     # needed because cpy6107 is built with no-build-isolation
     "scikit-build-core>=0.10.0",
-    "nanobind>=2.4.0",
-    "cmake>=3.28",
 ]
 
 [tool.uv.sources]
@@ -91,3 +92,36 @@ requires = [
 include_paths = [
     "deploy"
 ]
+
+[tool.ruff]
+line-length = 120
+target-version = "py314"
+extend-exclude = [
+    "dist",
+    "build",
+    ".venv",
+    ".venv-dev",
+    "*.egg-info",
+    "tests",
+    "example",
+]
+
+[tool.ruff.lint]
+select = [
+    "E", # pycodestyle errors
+    "W", # pycodestyle warnings
+    "F", # pyflakes
+    "I", # isort (import ordering)
+    "UP", # pyupgrade
+    "B", # flake8-bugbear
+    "C4", # flake8-comprehensions
+    "SIM", # flake8-simplify
+]
+ignore = [
+    "E501", # line length is enforced by the formatter/line-length setting instead
+    "UP046"
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

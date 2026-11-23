@@ -21,13 +21,21 @@ import math
 from dataclasses import dataclass
 from enum import IntEnum, unique
 
-from wpimath import Rotation3d, Transform3d, Translation2d, Translation3d
-from wpimath import SwerveDrive4Kinematics
-from wpimath.units import degrees_to_radians, inches_to_meters, kilograms, lbs_to_kilograms, meters, meters_per_second, \
-    radians_per_second, rotations_to_radians, seconds
-
-from lib_6107.constants import RobotConstants, NetworkConstants
+from lib_6107.constants import NetworkConstants, RobotConstants
 from lib_6107.subsystems.constants import VisionSubsystemType
+from wpimath import Rotation3d, SwerveDrive4Kinematics, Transform3d, Translation2d, Translation3d
+from wpimath.units import (
+    degrees_to_radians,
+    inches_to_meters,
+    kilograms,
+    lbs_to_kilograms,
+    meters,
+    meters_per_second,
+    radians_per_second,
+    rotations_to_radians,
+    seconds,
+)
+
 from robot_2027.generated.tuner_constants import TunerConstants  # Use Tuner X constants if available
 
 

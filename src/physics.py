@@ -6,6 +6,7 @@
 # from wpimath.system.plant import LinearSystemId
 #
 # from wpilib.simulation import Phy
+from typing import TYPE_CHECKING
 
 from lib_6107.physics import PhysicsEngine as PhysicsEngineBase
 
@@ -22,10 +23,12 @@ from lib_6107.physics import PhysicsEngine as PhysicsEngineBase
 #
 # # Wheel radius in meters (approx 2 inches)
 # WHEEL_RADIUS = 0.0508
+if TYPE_CHECKING:
+    from robot import MyRobot
 
 
 class PhysicsEngine(PhysicsEngineBase):
-    def __init__(self, robot: "MyRobot"):
+    def __init__(self, robot: MyRobot):
         """
         Initialize the simulator.  This method is called after the container and all
         subsystems have been initialized.

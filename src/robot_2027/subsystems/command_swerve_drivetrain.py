@@ -1,8 +1,10 @@
+import math
+from collections.abc import Callable
+from typing import overload
+
 from commands2 import Command, Subsystem
 from commands2.sysid import SysIdRoutine
-import math
 from phoenix6 import AlertableCollection, SignalLogger, swerve, units, utils
-from typing import Callable, overload
 from wpilib import Alliance, MatchState, Notifier, RobotController, RobotState
 from wpilib.sysid import SysIdRoutineLog
 from wpimath import Rotation2d
@@ -136,6 +138,12 @@ class CommandSwerveDrivetrain(Subsystem, TunerSwerveDrivetrain):
         self._sim_notifier: Notifier | None = None
         self._last_sim_time: units.second = 0.0
 
+        # Start feeding simulated device state as soon as the odometry thread exists. Otherwise the
+        # rest of this constructor (and robot init) leaves the signals without frames long enough for
+        # Phoenix to report "stale" (Warning 1000) at startup.
+        if utils.is_simulation():
+            self._start_sim_thread()
+
         self._device_alerts = AlertableCollection("Swerve")
         """Alerts for all the devices on the drivetrain"""
 
@@ -226,8 +234,6 @@ class CommandSwerveDrivetrain(Subsystem, TunerSwerveDrivetrain):
         """The SysId routine to test"""
 
         self._register_alerts()
-        if utils.is_simulation():
-            self._start_sim_thread()
 
     def _close(self):
         # destroy the sim notifier before closing the drivetrain

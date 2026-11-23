@@ -34,12 +34,11 @@ import logging
 from enum import IntEnum, auto
 
 from commands2.button import Trigger
+from lib_6107.field import FieldSource, FlipUtil, GameField
 from robotpy_fields import FieldId
 from wpilib import Alliance, DriverStationBackend, Timer
 from wpimath import Pose2d, Pose3d, Rotation3d, Transform3d, Translation2d, Translation3d
 from wpimath.units import inches_to_meters, meters, seconds
-
-from lib_6107.field import FieldSource, FlipUtil, GameField
 
 logger = logging.getLogger(__name__)
 

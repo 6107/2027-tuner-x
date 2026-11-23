@@ -1,5 +1,6 @@
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, overload
+
 from phoenix6 import CANBus, configs, hardware, signals, swerve, units
 from phoenix6.signals import NeutralModeValue
 from wpimath.units import inches_to_meters
@@ -258,7 +259,7 @@ class TunerConstants:
     )
 
     @classmethod
-    def create_drivetrain(cls, container: "RobotContainer", **kwargs) -> "CtreDriveSubsystem":
+    def create_drivetrain(cls, container: RobotContainer, **kwargs) -> CtreDriveSubsystem:
         """
         Creates the drivetrain subsystem. This should only be called once in your robot program.
 
@@ -272,6 +273,7 @@ class TunerConstants:
         from lib_6107.subsystems.constants import DriveConstants
         from lib_6107.subsystems.drivetrain.ctre_drivesubsystem import CtreDriveSubsystem
         from lib_6107.subsystems.gyro.gyro import Gyro
+
         from robot_2027.subsystems.command_swerve_drivetrain import CommandSwerveDrivetrain
 
         tuner_x_subsystem = CommandSwerveDrivetrain(
