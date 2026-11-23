@@ -43,7 +43,10 @@ class MyRobotConstants(RobotConstants):
 
     ###########################
     # Robot periodic rate
-    ROBOT_PERIOD: seconds = 0.020
+    # ROBOT_PERIOD: seconds = 0.020
+
+    SCHEDULER_OFFSET: seconds = 0.02
+    """Commands V2 scheduler slot offset after periodic"""
 
     ###########################
     # Drivetrain  (often overridden in real-robot based on Tuner-X constants)
