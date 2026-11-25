@@ -18,6 +18,7 @@ from wpimath import ChassisVelocities, Rotation2d
 from robot_2027.generated.tuner_constants import TunerConstants
 
 if TYPE_CHECKING:
+    from lib_6107.subsystems.subsystem import SubsystemBase
     from robot import MyRobot
 
 logger = logging.getLogger(__name__)

@@ -22,9 +22,9 @@ import logging
 from lib_6107.robot import Robot
 
 from constants import MyRobotConstants
-from sim_physics import PhysicsEngine
 from robot_2027.field.field_2026 import RebuiltField as MyGameField
 from robotcontainer import MyRobotContainer
+from sim_physics import PhysicsEngine
 
 # Setup Logging
 logger = logging.getLogger(__name__)
@@ -92,7 +92,8 @@ class MyRobot(Robot):
         super().end_competition()
 
     def robot_periodic(self) -> None:
-        pass
+        # TODO: Nothing here yet, call base class.  Remove this if not needed
+        super().robot_periodic()
 
     def simulation_init(self) -> None:
         """
@@ -102,34 +103,62 @@ class MyRobot(Robot):
         self._sim = PhysicsEngine(self)
 
     def disabled_init(self) -> None:
-        # TODO: Delete if never used, base class can do its thing
-        super().disabled_init()
+        # Wrap 'init' call in a try/except to catch any unhandled exceptions.
+        try:
+            super().disabled_init()
 
-    def disabled_periodic(self) -> None:
-        # TODO: Delete if never used, base class can do its thing
-        super().disabled_init()
+        except Exception as _e:
+            logger.exception("Unhandled exception during 'disabled_init'")
 
     def disabled_exit(self) -> None:
-        # TODO: Delete if never used, base class can do its thing
-        super().disabled_init()
+        # Wrap 'exit' call in a try/except to catch any unhandled exceptions.
+        try:
+            super().disabled_exit()
+
+        except Exception as _e:
+            logger.exception("Unhandled exception during 'disabled_exit'")
 
     def autonomous_init(self) -> None:
-        # TODO: Delete if never used, base class can do its thing
-        super().disabled_init()
-        pass
+            # Wrap 'init' call in a try/except to catch any unhandled exceptions.
+        try:
+            super().autonomous_init()
+
+        except Exception as _e:
+            logger.exception("Unhandled exception during 'autonomous_init'")
+
         # # This autonomous runs the autonomous command selected by your RobotContainer class.
         # self._autonomous_command = self._container.get_autonomous_command()
         #
         # if self._autonomous_command:
         #     commands2.CommandScheduler.get_instance().schedule(self._autonomous_command)
 
+    def autonomous_exit(self) -> None:
+        # Wrap 'exit' call in a try/except to catch any unhandled exceptions.
+        try:
+            super().disabled_exit()
+
+        except Exception as _e:
+            logger.exception("Unhandled exception during 'autonomous_exit'")
+
     def teleop_init(self) -> None:
-        # TODO: Delete if never used, base class can do its thing
-        super().disabled_init()
-        pass
+        # Wrap 'init' call in a try/except to catch any unhandled exceptions.
+        try:
+            super().teleop_init()
+
+        except Exception as _e:
+            logger.exception("Unhandled exception during 'teleop_init'")
+
         # # This makes sure that the autonomous stops running when
         # # teleop starts running. If you want the autonomous to
         # # continue until interrupted by another command, remove
         # # this line or comment it out.
         # if self._autonomous_command:
         #     commands2.CommandScheduler.get_instance().cancel(self._autonomous_command)
+
+    def teleop_exit(self) -> None:
+        # Wrap 'exit' call in a try/except to catch any unhandled exceptions.
+        try:
+            super().teleop_exit()
+
+        except Exception as _e:
+            logger.exception("Unhandled exception during 'teleop_exit'")
