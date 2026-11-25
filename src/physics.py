@@ -28,7 +28,7 @@ if TYPE_CHECKING:
 
 
 class PhysicsEngine(PhysicsEngineBase):
-    def __init__(self, robot: MyRobot):
+    def __init__(self, robot: "MyRobot"):
         """
         Initialize the simulator.  This method is called after the container and all
         subsystems have been initialized.

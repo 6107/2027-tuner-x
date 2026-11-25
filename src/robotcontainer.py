@@ -84,7 +84,7 @@ class MyRobotContainer(RobotContainer):
         """
         return MyRobotContainer(robot)
 
-    def subsystem_init(self) -> tuple[Subsystem, ...]:
+    def subsystem_init(self) -> tuple[SubsystemBase, ...]:
         """
         Create all subsystems for this years robot
         """

@@ -22,6 +22,7 @@ import logging
 from lib_6107.robot import Robot
 
 from constants import MyRobotConstants
+from physics import PhysicsEngine
 from robot_2027.field.field_2026 import RebuiltField as MyGameField
 from robotcontainer import MyRobotContainer
 
@@ -93,19 +94,28 @@ class MyRobot(Robot):
     def robot_periodic(self) -> None:
         pass
 
-    def simulation_periodic(self) -> None:
-        pass
+    def simulation_init(self) -> None:
+        """
+        Called once, in simulation only, after robot_init. Use our team PhysicsEngine subclass.
+        The base class Robot.simulation_periodic drives self._sim.update_sim() each period.
+        """
+        self._sim = PhysicsEngine(self)
 
     def disabled_init(self) -> None:
-        pass
+        # TODO: Delete if never used, base class can do its thing
+        super().disabled_init()
 
     def disabled_periodic(self) -> None:
-        pass
+        # TODO: Delete if never used, base class can do its thing
+        super().disabled_init()
 
     def disabled_exit(self) -> None:
-        pass
+        # TODO: Delete if never used, base class can do its thing
+        super().disabled_init()
 
     def autonomous_init(self) -> None:
+        # TODO: Delete if never used, base class can do its thing
+        super().disabled_init()
         pass
         # # This autonomous runs the autonomous command selected by your RobotContainer class.
         # self._autonomous_command = self._container.get_autonomous_command()
@@ -114,6 +124,8 @@ class MyRobot(Robot):
         #     commands2.CommandScheduler.get_instance().schedule(self._autonomous_command)
 
     def teleop_init(self) -> None:
+        # TODO: Delete if never used, base class can do its thing
+        super().disabled_init()
         pass
         # # This makes sure that the autonomous stops running when
         # # teleop starts running. If you want the autonomous to
