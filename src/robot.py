@@ -22,7 +22,7 @@ import logging
 from lib_6107.robot import Robot
 
 from constants import MyRobotConstants
-from physics import PhysicsEngine
+from sim_physics import PhysicsEngine
 from robot_2027.field.field_2026 import RebuiltField as MyGameField
 from robotcontainer import MyRobotContainer
 
