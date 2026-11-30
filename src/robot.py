@@ -119,18 +119,12 @@ class MyRobot(Robot):
             logger.exception("Unhandled exception during 'disabled_exit'")
 
     def autonomous_init(self) -> None:
-            # Wrap 'init' call in a try/except to catch any unhandled exceptions.
+        # Wrap 'init' call in a try/except to catch any unhandled exceptions.
         try:
             super().autonomous_init()
 
         except Exception as _e:
             logger.exception("Unhandled exception during 'autonomous_init'")
-
-        # # This autonomous runs the autonomous command selected by your RobotContainer class.
-        # self._autonomous_command = self._container.get_autonomous_command()
-        #
-        # if self._autonomous_command:
-        #     commands2.CommandScheduler.get_instance().schedule(self._autonomous_command)
 
     def autonomous_exit(self) -> None:
         # Wrap 'exit' call in a try/except to catch any unhandled exceptions.

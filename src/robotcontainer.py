@@ -242,30 +242,3 @@ class MyRobotContainer(RobotContainer):
         controller.left_bumper().on_true(
             self.robot_drive.run_once(self.robot_drive.seed_field_centric)
         )
-
-    def get_autonomous_command(self) -> commands2.Command:
-        """
-        Use this to pass the autonomous command to the main {@link Robot} class.
-
-        :returns: the command to run in autonomous
-        """
-        # Simple drive forward auton
-        idle = swerve.requests.Idle()
-        return cmd.sequence(
-            # Reset our field centric heading to match the robot
-            # facing away from our alliance station wall (0 deg).
-            self.robot_drive.run_once(
-                lambda: self.robot_drive.seed_field_centric(Rotation2d.from_degrees(0))
-            ),
-            # Then slowly drive forward (away from us) for 2 seconds.
-            self.robot_drive.apply_request(
-                lambda: (
-                    self._auto_drive.with_velocity(
-                        ChassisVelocities(1.0, 0.0, 0.0)
-                    )
-                )
-            )
-            .with_timeout(2.0),
-            # Finally idle for the rest of auton
-            self.robot_drive.apply_request(lambda: idle)
-        )

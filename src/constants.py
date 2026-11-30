@@ -23,7 +23,7 @@ from enum import IntEnum, unique
 
 from lib_6107.constants import NetworkConstants, RobotConstants
 from lib_6107.subsystems.constants import VisionSubsystemType
-from wpimath import Rotation3d, SwerveDrive4Kinematics, Transform3d, Translation2d, Translation3d
+from wpimath import Rotation3d, SwerveDrive4Kinematics, Transform3d, Translation2d, Translation3d, Pose2d, Rotation2d
 from wpimath.units import (
     degrees_to_radians,
     inches_to_meters,
@@ -37,7 +37,6 @@ from wpimath.units import (
 )
 
 from robot_2027.generated.tuner_constants import TunerConstants  # Use Tuner X constants if available
-
 
 @dataclass(slots=True)
 class MyRobotConstants(RobotConstants):
@@ -124,6 +123,64 @@ class MyNetworkConstants(NetworkConstants):
     # LIMELIGHT_MDMS = "limelight.local"  # TODO: Make unique, add team #
     # LIMELIGHT_ALT_MDMS = "limelight-alt.local"  # TODO: Make unique, add team #
 
+
+@dataclass(slots=True)
+class SimulationConstants:
+    """Simulation configuration and starting positions for robot.
+
+    Defines robot starting poses for each alliance and location during
+    simulation and test matches. Poses include position (x, y) and rotation,
+    matching FRC field geometry for accuracy.
+
+    Default poses are calibrated for the 2026-Rebuilt field but can be
+    overridden for future years' fields.
+
+    The starting line coordinates are measured from the blue alliance side:
+    - BLUE_START_LINE: Starting X coordinate for blue alliance
+    - RED_START_LINE: Starting X coordinate for red alliance (mirrored)
+
+    Attributes:
+        BLUE_START_LINE (meters): X coordinate of blue alliance starting line.
+            Calculated from 2026 field: 182.11 inches − 47 inches (robot) ÷ 2 − 2 inches.
+        RED_START_LINE (meters): X coordinate of red alliance starting line.
+            Mirror of BLUE_START_LINE across field centerline (16.54 m field width).
+        BLUE_TEST_POSE (Dict[int, Pose2d]): Starting poses for blue alliance
+            by location (1=left, 2=center, 3=right). Each pose includes position
+            and rotation. Blue alliance poses face field (rotation π).
+        RED_TEST_POSE (Dict[int, Pose2d]): Starting poses for red alliance
+            by location (1=left, 2=center, 3=right). Red alliance poses face
+            opposite direction (rotation 0).
+    """
+
+    # TODO: These are field constants and also year specific.  Find a better way to support
+    #       them while also providing a default (or an exception) if they are not initialized
+    #
+    # TODO: Since we are focusing on 2027 as our first official release, make sure we
+    #       update the coordinate system to the new 2027 system. Mainly need to be aligned with
+    #       the april tag coordinates we are working with.
+    #
+    from robot_2027.field.field_2026 import BLUE_START_LINE as BLUE_START_LINE_2026
+    from robot_2027.field.field_2026 import RED_START_LINE as RED_START_LINE_2026
+
+    BLUE_START_LINE: meters = BLUE_START_LINE_2026
+    """X coordinate of blue alliance starting line in meters."""
+
+    RED_START_LINE: meters = RED_START_LINE_2026
+    """X coordinate of red alliance starting line in meters (field-mirrored)."""
+
+    BLUE_TEST_POSE = {
+        1: Pose2d(BLUE_START_LINE, -7.3, 0),
+        2: Pose2d(BLUE_START_LINE, 0, 0),
+        3: Pose2d(BLUE_START_LINE, 7.3, 0),
+    }
+    """Blue alliance starting poses by location (1=left, 2=center, 3=right)."""
+
+    RED_TEST_POSE = {
+        1: Pose2d(RED_START_LINE, 7.3, Rotation2d(math.pi)),
+        2: Pose2d(RED_START_LINE, 0, Rotation2d(math.pi)),
+        3: Pose2d(RED_START_LINE, -7.3, Rotation2d(math.pi)),
+    }
+    """Red alliance starting poses by location (1=left, 2=center, 3=right)."""
 
 #################################################################################
 # Camera configurations     TODO: Move this to subsystems

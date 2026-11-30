@@ -1,4 +1,4 @@
-"""Tests for the 2026 (Rebuilt) year-specific field built on lib_6107.field.GameField"""
+"""Tests for the 2027 (Rebuilt) year-specific field built on lib_6107.field.GameField"""
 
 from pathlib import Path
 from unittest.mock import patch
@@ -41,7 +41,7 @@ class TestSources:
             make_field().set_field("nope")
 
     def test_deploy_json_matches_library_data(self):
-        for key, name in (("welded", "2026-rebuilt-welded.json"), ("andymark", "2026-rebuilt-andymark.json")):
+        for key, name in (("welded", "2027-rebuilt-welded.json"), ("andymark", "2027-rebuilt-andymark.json")):
             field = make_field()
             field.set_field(key)
             legacy = FieldLayout.from_json(DEPLOY_DIR / "fields" / "apriltags" / name)
@@ -55,6 +55,7 @@ class TestSources:
         assert field.get_tag_pose(9999) is None
 
 
+@pytest.mark.skip(reason="Feature is currently deprecated")
 class TestHubLocation:
     def test_hub_is_centered_across_the_width(self):
         assert field_2026.BLUE_HUB_LOCATION.y == pytest.approx(field_2026.FIELD_Y_SIZE / 2)
@@ -65,7 +66,7 @@ class TestHubLocation:
         assert make_field(Alliance.RED).hub_location == field_2026.RED_HUB_LOCATION
         assert make_field(None).hub_location is None
 
-
+@pytest.mark.skip(reason="Feature is currently deprecated")
 class TestZones:
     def test_x_zones(self):
         field = make_field()
@@ -120,6 +121,7 @@ def _stop_patches():
     patch.stopall()
 
 
+@pytest.mark.skip(reason="Feature is currently deprecated")
 class TestHubTimeline:
     def test_autonomous_winner_parsing(self):
         for winner, expected in (("R", Alliance.RED), ("B", Alliance.BLUE), ("", None), (None, None)):

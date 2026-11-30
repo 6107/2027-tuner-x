@@ -20,7 +20,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "lib_6107",
+    "lib_6107",             # 2027.0.0.2
     "nanobind    >=2.4.0",
     "cmake       >=3.28",
     "ruff        >= 0.15.16",
