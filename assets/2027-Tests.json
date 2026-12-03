@@ -1,0 +1,168 @@
+{
+  "hubs": [
+    {
+      "x": 766,
+      "y": 211,
+      "width": 1406,
+      "height": 837,
+      "state": {
+        "sidebar": {
+          "width": 329,
+          "expanded": [
+            "/Drive/State",
+            "/AdvantageKit/RealOutputs/SwerveStates",
+            "/AdvantageKit/RealOutputs/SwerveStates/Measured",
+            "/AdvantageKit/RealOutputs/drive/swerve",
+            "/AdvantageKit/RealOutputs/Periodic/Robot",
+            "/Elastic",
+            "/Robot",
+            "/SmartDashboard",
+            "/AdvantageKit",
+            "/AdvantageKit/RealOutputs/Robot/Pose",
+            "/AdvantageKit/RealOutputs/Robot/Pose/rotation",
+            "/AdvantageKit/RealOutputs/Odometry"
+          ]
+        },
+        "tabs": {
+          "selected": 2,
+          "tabs": [
+            {
+              "type": 0,
+              "title": "",
+              "controller": null,
+              "controllerUUID": "jxvzhpw7c2lc3lh9heucsjd0e6eqftru",
+              "renderer": "/",
+              "controlsHeight": 0
+            },
+            {
+              "type": 2,
+              "title": "",
+              "controller": {
+                "sources": [
+                  {
+                    "type": "robot",
+                    "logKey": "NT:/AdvantageKit/RealOutputs/Odometry/Robot",
+                    "logType": "Pose2d",
+                    "visible": true,
+                    "options": {
+                      "bumpers": ""
+                    }
+                  },
+                  {
+                    "type": "swerveModuleVelocities",
+                    "logKey": "NT:/AdvantageKit/RealOutputs/SwerveStates/Measured",
+                    "logType": "SwerveModuleVelocity[]",
+                    "visible": true,
+                    "options": {
+                      "color": "#ff0000",
+                      "arrangement": "0,1,2,3"
+                    }
+                  }
+                ],
+                "field": "FRC:2026 Field",
+                "orientation": 0,
+                "size": "large"
+              },
+              "controllerUUID": "anoiyld4s6osq5p5x22sufso5rd3u8q5",
+              "renderer": {
+                "zoom": 1,
+                "pan": [
+                  0,
+                  -40.61538461538461
+                ],
+                "trackingMode": 0,
+                "isFTC": false
+              },
+              "controlsHeight": 200
+            },
+            {
+              "type": 3,
+              "title": "",
+              "controller": {
+                "sources": [
+                  {
+                    "type": "robot",
+                    "logKey": "NT:/AdvantageKit/RealOutputs/Odometry/Robot",
+                    "logType": "Pose2d",
+                    "visible": true,
+                    "options": {
+                      "model": "2027 Practice Robot"
+                    }
+                  },
+                  {
+                    "type": "swerveModuleVelocities",
+                    "logKey": "NT:/AdvantageKit/RealOutputs/SwerveStates/Measured",
+                    "logType": "SwerveModuleVelocity[]",
+                    "visible": true,
+                    "options": {
+                      "color": "#ff0000",
+                      "arrangement": "0,1,2,3"
+                    }
+                  }
+                ],
+                "game": "FRC:2026 Field"
+              },
+              "controllerUUID": "os5unfjvtlrd1jzeh7r1e47wqm0pucsl",
+              "renderer": {
+                "cameraIndex": -1,
+                "orbitFov": 50,
+                "cameraPosition": [
+                  -1.2821950988085786,
+                  4.8334137181711245,
+                  -4.8941003344095195
+                ],
+                "cameraTarget": [
+                  0,
+                  0.5,
+                  0
+                ]
+              },
+              "controlsHeight": 200
+            },
+            {
+              "type": 9,
+              "title": "",
+              "controller": {
+                "sources": [],
+                "maxSpeed": 5,
+                "sizeX": 0.65,
+                "sizeY": 0.65,
+                "orientation": 1
+              },
+              "controllerUUID": "vr7ti4yr2xpvyaik9udqkly52xiocrru",
+              "renderer": null,
+              "controlsHeight": 200
+            },
+            {
+              "type": 1,
+              "title": "",
+              "controller": {
+                "leftSources": [],
+                "rightSources": [],
+                "discreteSources": [],
+                "leftLockedRange": null,
+                "rightLockedRange": null,
+                "leftUnitConversion": {
+                  "autoTarget": null,
+                  "preset": null
+                },
+                "rightUnitConversion": {
+                  "autoTarget": null,
+                  "preset": null
+                },
+                "leftFilter": 0,
+                "rightFilter": 0,
+                "showRobotMode": false
+              },
+              "controllerUUID": "gz4s8yjbt5asrc10lx5eegm5kvg7rtky",
+              "renderer": null,
+              "controlsHeight": 200
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "satellites": [],
+  "version": "27.0.0-beta-1"
+}

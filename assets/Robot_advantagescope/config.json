@@ -1,0 +1,11 @@
+{
+  "name": "2027 Practice Robot",
+  "isFTC": false,
+  "rotations": [
+    { "axis": "x", "degrees": 90 },
+    { "axis": "z", "degrees": 180 }
+  ],
+  "position": [0, 0, 0],
+  "cameras": [],
+  "components": []
+}
