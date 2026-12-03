@@ -36,19 +36,31 @@ from lib_6107.field import FieldSource, GameField
 from lib_6107.field.coordinates import FlipUtil
 from robotpy_fields import FieldId
 from wpimath import Pose2d
-from wpimath.units import meters
+from wpimath.units import inches_to_meters, meters
 
 logger = logging.getLogger(__name__)
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# 2026 field (since we do not have a real 2027 field available yet).
+# 2026 field converted to 2027 coordinates (since we do not have a real 2027 field available yet).
+# Starting in the 2027 FRC season, the default field coordinate system uses a Center/Red
+# origin—placing (0, 0) at the center of the field with the +X axis pointing away from the
+# red alliance wall.
 
-FIELD_X_SIZE: meters = 16.54  # Field Length. Used only if no layout could be loaded
-FIELD_Y_SIZE: meters = 8.07  # Field Width. Used only if no layout could be loaded
+FIELD_X_SIZE: meters = 16.54        # Field Length. Used only if no layout could be loaded
+FIELD_Y_SIZE: meters = 8.07         # Field Width. Used only if no layout could be loaded
 
-BLUE_START_LINE = FIELD_X_SIZE      # 2027 conversions applied
-RED_START_LINE = -FIELD_X_SIZE      # 2027 conversions applied
+FIELD_CENTER_LINE_X: meters = 0     # Divides the neutral zone
+
+FIELD_MIN_X = -FIELD_X_SIZE / 2
+FIELD_MAX_X = FIELD_X_SIZE / 2
+
+FIELD_MIN_Y = -FIELD_Y_SIZE / 2
+FIELD_MAX_Y = FIELD_Y_SIZE / 2
+
+# Note, robot only has to overlap the start line, not be centered on it
+RED_START_LINE  = FIELD_MIN_X + inches_to_meters(156.61)      # 2027 conversions applied
+BLUE_START_LINE = FIELD_MAX_X - inches_to_meters(156.61)      # 2027 conversions applied
 
 # ---------------------------------------------------------------------------------------------------------------
 # 2027 AprilTag/field sources. The first one is the default (and the first entry of the simulation chooser).

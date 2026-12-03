@@ -21,7 +21,7 @@ import math
 from dataclasses import dataclass
 from enum import IntEnum, unique
 
-from lib_6107.constants import NetworkConstants, RobotConstants
+from lib_6107.constants import NetworkConstants, RobotConstants, SimulationConstants
 from lib_6107.subsystems.constants import VisionSubsystemType
 from wpimath import Rotation3d, SwerveDrive4Kinematics, Transform3d, Translation2d, Translation3d, Pose2d, Rotation2d
 from wpimath.units import (
@@ -123,9 +123,8 @@ class MyNetworkConstants(NetworkConstants):
     # LIMELIGHT_MDMS = "limelight.local"  # TODO: Make unique, add team #
     # LIMELIGHT_ALT_MDMS = "limelight-alt.local"  # TODO: Make unique, add team #
 
-
 @dataclass(slots=True)
-class SimulationConstants:
+class MySimulationConstants(SimulationConstants):
     """Simulation configuration and starting positions for robot.
 
     Defines robot starting poses for each alliance and location during
@@ -169,16 +168,16 @@ class SimulationConstants:
     """X coordinate of red alliance starting line in meters (field-mirrored)."""
 
     BLUE_TEST_POSE = {
-        1: Pose2d(BLUE_START_LINE, -7.3, 0),
-        2: Pose2d(BLUE_START_LINE, 0, 0),
-        3: Pose2d(BLUE_START_LINE, 7.3, 0),
+        1: Pose2d(BLUE_START_LINE + inches_to_meters(10), inches_to_meters(-75), 0),
+        2: Pose2d(BLUE_START_LINE + inches_to_meters(10), 0, 0),
+        3: Pose2d(BLUE_START_LINE + inches_to_meters(10), inches_to_meters(-75), 0),
     }
     """Blue alliance starting poses by location (1=left, 2=center, 3=right)."""
 
     RED_TEST_POSE = {
-        1: Pose2d(RED_START_LINE, 7.3, Rotation2d(math.pi)),
-        2: Pose2d(RED_START_LINE, 0, Rotation2d(math.pi)),
-        3: Pose2d(RED_START_LINE, -7.3, Rotation2d(math.pi)),
+        1: Pose2d(RED_START_LINE - inches_to_meters(10), inches_to_meters(75), Rotation2d(math.pi)),
+        2: Pose2d(RED_START_LINE - inches_to_meters(10), 0, Rotation2d(math.pi)),
+        3: Pose2d(RED_START_LINE - inches_to_meters(10), inches_to_meters(-75), Rotation2d(math.pi)),
     }
     """Red alliance starting poses by location (1=left, 2=center, 3=right)."""
 

@@ -21,7 +21,7 @@ import logging
 
 from lib_6107.robot import Robot
 
-from constants import MyRobotConstants
+from constants import MyRobotConstants, MySimulationConstants
 from robot_2027.field.field_2026 import RebuiltField as MyGameField
 from robotcontainer import MyRobotContainer
 from sim_physics import PhysicsEngine
@@ -52,7 +52,9 @@ class MyRobot(Robot):
         # support
         super().__init__("2027",
                          MyGameField(),
-                         robot_constants=MyRobotConstants())
+                         robot_constants=MyRobotConstants(),
+                         simulation_constants=MySimulationConstants())
+
         # TODO: Clean all this out
         # self._replay = HootReplay("./logs/example.hoot")
         print("TODO: Clean all of this out")
