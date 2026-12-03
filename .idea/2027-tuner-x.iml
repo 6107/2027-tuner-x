@@ -5,7 +5,8 @@
       <sourceFolder url="file://$MODULE_DIR$/src/src" isTestSource="false" />
       <excludeFolder url="file://$MODULE_DIR$/src/.venv" />
     </content>
-    <orderEntry type="jdk" jdkName="D:\Source\repos\github\2027-tuner-x\src\.venv" jdkType="Python SDK" />
     <orderEntry type="sourceFolder" forTests="false" />
+    <orderEntry type="module" module-name="pathplannerlib" exported="" />
+    <orderEntry type="jdk" jdkName="D:\Source\repos\github\2027-tuner-x\src\.venv" jdkType="Python SDK" />
   </component>
 </module>

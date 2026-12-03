@@ -30,9 +30,9 @@ dev = [
 ]
 
 [tool.uv.sources]
-lib_6107 = {
-   path = "../../lib_6107", editable = true
-}
+lib_6107 = { path = "../../lib_6107", editable = true }
+# uv sources are not transitive, so lib_6107's local pathplannerlib must be declared here too
+pathplannerlib = { path = "../../pathplanner/pathplannerlib-python", editable = true }
 
 # Enable uv to manage this project
 [tool.uv]
