@@ -98,6 +98,7 @@
               "topic": "/Tunables/Field",
               "period": 0.1,
               "field_game": "Rebuilt",
+              "coordinate_system": "center",
               "robot_width": 0.85,
               "robot_length": 0.85,
               "show_other_objects": true,
@@ -191,19 +192,6 @@
             }
           },
           {
-            "title": "Autonomous-End",
-            "x": 960.0,
-            "y": 128.0,
-            "width": 384.0,
-            "height": 128.0,
-            "type": "Dropdown Chooser",
-            "properties": {
-              "topic": "/Tunalbes/Autonomous-EndGame",
-              "period": 0.06,
-              "sort_options": false
-            }
-          },
-          {
             "title": "Voltage",
             "x": 0.0,
             "y": 448.0,
@@ -262,6 +250,28 @@
               "period": 0.06,
               "data_type": "int",
               "show_submit_button": false
+            }
+          },
+          {
+            "title": "Field",
+            "x": 960.0,
+            "y": 128.0,
+            "width": 256.0,
+            "height": 448.0,
+            "type": "Field",
+            "properties": {
+              "topic": "/Tunables/Field",
+              "period": 0.1,
+              "field_game": "Rebuilt",
+              "coordinate_system": "center",
+              "robot_width": 0.85,
+              "robot_length": 0.85,
+              "show_other_objects": true,
+              "show_trajectories": true,
+              "field_rotation": -90.0,
+              "robot_color": 4294198070,
+              "trajectory_color": 4294967295,
+              "show_robot_outside_widget": true
             }
           }
         ]
@@ -453,7 +463,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/Drivetrain/heading",
+                  "topic": "/AdvantageKit/RealOutputs/Drivetrain/heading",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": false
@@ -467,7 +477,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/Drivetrain/x",
+                  "topic": "/AdvantageKit/RealOutputs/Drivetrain/x",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": false
@@ -481,7 +491,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/Drivetrain/y",
+                  "topic": "/AdvantageKit/RealOutputs/Drivetrain/y",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": false
@@ -499,9 +509,8 @@
             "height": 256.0,
             "type": "Radial Gauge",
             "properties": {
-              "topic": "/SmartDashboard/Periodic/Robot/auto-periodic-%",
+              "topic": "/AdvantageKit/RealOutputs//Periodic/Robot/auto-periodic-%",
               "period": 0.06,
-              "data_type": "double",
               "start_angle": -140.0,
               "end_angle": 140.0,
               "min_value": 0.0,
@@ -537,6 +546,7 @@
               "topic": "/Tunables/Field",
               "period": 0.06,
               "field_game": "Rebuilt",
+              "coordinate_system": "center",
               "robot_width": 0.85,
               "robot_length": 0.85,
               "show_other_objects": true,
@@ -615,7 +625,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/Drivetrain/heading",
+                  "topic": "/AdvantageKit/RealOutputs/Drivetrain/heading",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": false
@@ -629,7 +639,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/Drivetrain/x",
+                  "topic": "/AdvantageKit/RealOutputs/Drivetrain/x",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": false
@@ -643,7 +653,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/Drivetrain/y",
+                  "topic": "/AdvantageKit/RealOutputs/Drivetrain/y",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": false
@@ -676,6 +686,7 @@
               "topic": "/Tunables/Field",
               "period": 0.06,
               "field_game": "Rebuilt",
+              "coordinate_system": "center",
               "robot_width": 0.85,
               "robot_length": 0.85,
               "show_other_objects": true,
@@ -694,8 +705,8 @@
             "height": 256.0,
             "type": "Radial Gauge",
             "properties": {
-              "topic": "/SmartDashboard/Periodic/Robot/teleop-periodic-%",
-              "period": 0.06,
+              "topic": "/AdvantageKit/RealOutputs/Periodic/Robot/teleop-periodic-%",
+              "period": 0.1,
               "data_type": "double",
               "start_angle": -140.0,
               "end_angle": 140.0,
@@ -749,108 +760,6 @@
               "period": 0.06,
               "data_type": "int",
               "show_submit_button": false
-            }
-          },
-          {
-            "title": "Opponent-L",
-            "x": 1024.0,
-            "y": 0.0,
-            "width": 128.0,
-            "height": 128.0,
-            "type": "Boolean Box",
-            "properties": {
-              "topic": "/SmartDashboard/Intake/Flywheel/InOpponentLeftQuadtrant",
-              "period": 0.06,
-              "data_type": "boolean",
-              "true_color": 4283215696,
-              "false_color": 4294198070,
-              "true_icon": "None",
-              "false_icon": "None"
-            }
-          },
-          {
-            "title": "Opponent-R",
-            "x": 1152.0,
-            "y": 0.0,
-            "width": 128.0,
-            "height": 128.0,
-            "type": "Boolean Box",
-            "properties": {
-              "topic": "/SmartDashboard/Intake/Flywheel/InOpponentRightQuadtrant",
-              "period": 0.06,
-              "data_type": "boolean",
-              "true_color": 4283215696,
-              "false_color": 4294198070,
-              "true_icon": "None",
-              "false_icon": "None"
-            }
-          },
-          {
-            "title": "Neutral-L",
-            "x": 1024.0,
-            "y": 128.0,
-            "width": 128.0,
-            "height": 128.0,
-            "type": "Boolean Box",
-            "properties": {
-              "topic": "/SmartDashboard/Intake/Flywheel/InNeutralLeftQuadtrant",
-              "period": 0.06,
-              "data_type": "boolean",
-              "true_color": 4283215696,
-              "false_color": 4294198070,
-              "true_icon": "None",
-              "false_icon": "None"
-            }
-          },
-          {
-            "title": "Alliance-L",
-            "x": 1024.0,
-            "y": 256.0,
-            "width": 128.0,
-            "height": 128.0,
-            "type": "Boolean Box",
-            "properties": {
-              "topic": "/SmartDashboard/Intake/Flywheel/InAllianceLeftQuadtrant",
-              "period": 0.06,
-              "data_type": "boolean",
-              "true_color": 4283215696,
-              "false_color": 4294198070,
-              "true_icon": "None",
-              "false_icon": "None"
-            }
-          },
-          {
-            "title": "Neutral-R",
-            "x": 1152.0,
-            "y": 128.0,
-            "width": 128.0,
-            "height": 128.0,
-            "type": "Boolean Box",
-            "properties": {
-              "topic": "/SmartDashboard/Intake/Flywheel/InNeutralRightQuadtrant",
-              "period": 0.06,
-              "data_type": "boolean",
-              "true_color": 4283215696,
-              "false_color": 4294198070,
-              "true_icon": "None",
-              "false_icon": "None"
-            }
-          },
-          {
-            "title": "Alliance-R",
-            "x": 1152.0,
-            "y": 256.0,
-            "width": 128.0,
-            "height": 128.0,
-            "type": "Boolean Box",
-            "properties": {
-              "topic": "/SmartDashboard/Intake/Flywheel/InAllianceRightQuadtrant",
-              "period": 0.06,
-              "data_type": "boolean",
-              "true_color": 4283215696,
-              "false_color": 4294198070,
-              "true_icon": "None",
-              "false_icon": "None"
             }
           }
         ]
